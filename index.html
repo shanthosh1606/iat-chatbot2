@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>IAT Networks AI Chatbot</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial, sans-serif;
+}
+
+body{
+background:#000;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+overflow:hidden;
+color:white;
+}
+
+/* CHAT CONTAINER */
+
+.chat-container{
+width:420px;
+height:760px;
+background:#111;
+border-radius:25px;
+overflow:hidden;
+border:1px solid #00ffff;
+box-shadow:0 0 35px rgba(0,255,255,0.3);
+display:flex;
+flex-direction:column;
+position:relative;
+}
+
+/* ANIMATED HEADER */
+
+.logo-header{
+height:250px;
+background:#000;
+display:flex;
+justify-content:center;
+align-items:center;
+position:relative;
+overflow:hidden;
+border-bottom:1px solid #222;
+}
+
+/* LOGO */
+
+.logo-box{
+position:relative;
+width:260px;
+height:260px;
+display:flex;
+justify-content:center;
+align-items:center;
+transform:scale(0.7);
+}
+
+/* OUTER CIRCLE */
+
+.circle{
+position:absolute;
+width:240px;
+height:240px;
+border-radius:50%;
+border:4px solid rgba(255,255,255,0.05);
+animation:rotateCircle 15s linear infinite;
+}
+
+/* FIRE SIDE */
+
+.fire-ring{
+position:absolute;
+width:240px;
+height:240px;
+border-radius:50%;
+border-left:14px solid orange;
+border-top:14px solid red;
+filter:drop-shadow(0 0 15px orange);
+clip-path:polygon(0 0,50% 0,50% 100%,0 100%);
+animation:fireMove 2s infinite alternate;
+}
+
+/* LEAF SIDE */
+
+.leaf-ring{
+position:absolute;
+width:240px;
+height:240px;
+border-radius:50%;
+border-right:14px solid #66ff33;
+border-bottom:14px solid #33cc33;
+filter:drop-shadow(0 0 15px #66ff33);
+clip-path:polygon(50% 0,100% 0,100% 100%,50% 100%);
+animation:leafGlow 3s infinite alternate;
+}
+
+/* CENTER TEXT */
+
+.logo-text{
+position:absolute;
+text-align:center;
+z-index:5;
+}
+
+.logo-text h1{
+font-size:60px;
+font-weight:900;
+letter-spacing:4px;
+line-height:1;
+}
+
+.logo-text h1 span:nth-child(1){
+color:#88ff00;
+text-shadow:0 0 15px #88ff00;
+}
+
+.logo-text h1 span:nth-child(2){
+color:#99ff33;
+text-shadow:0 0 15px #99ff33;
+}
+
+.logo-text h1 span:nth-child(3){
+color:#ff6600;
+text-shadow:0 0 15px orange;
+}
+
+.logo-text h2{
+margin-top:8px;
+font-size:24px;
+letter-spacing:6px;
+color:white;
+text-shadow:0 0 10px cyan;
+}
+
+.logo-text p{
+margin-top:12px;
+font-size:10px;
+letter-spacing:3px;
+color:#88ff55;
+}
+
+.dot{
+width:8px;
+height:8px;
+background:orange;
+border-radius:50%;
+margin:10px auto;
+box-shadow:0 0 20px orange;
+animation:pulse 1.5s infinite;
+}
+
+/* LEAVES */
+
+.leaf{
+position:absolute;
+width:14px;
+height:30px;
+background:linear-gradient(#99ff66,#228822);
+border-radius:50% 0 50% 0;
+transform-origin:bottom center;
+}
+
+.l1{top:30px; right:45px; transform:rotate(30deg);}
+.l2{top:65px; right:20px; transform:rotate(50deg);}
+.l3{top:105px; right:8px; transform:rotate(75deg);}
+.l4{top:150px; right:15px; transform:rotate(100deg);}
+.l5{top:190px; right:40px; transform:rotate(130deg);}
+
+/* FIRE PARTICLES */
+
+.spark{
+position:absolute;
+width:5px;
+height:5px;
+background:orange;
+border-radius:50%;
+left:45px;
+bottom:45px;
+animation:floatUp 4s linear infinite;
+}
+
+.s1{animation-delay:0s;}
+.s2{animation-delay:1s; left:60px;}
+.s3{animation-delay:2s; left:80px;}
+.s4{animation-delay:3s; left:100px;}
+
+/* SUB HEADER */
+
+.sub-header{
+text-align:center;
+padding:10px;
+font-size:13px;
+background:#0f0f0f;
+color:#aaa;
+border-bottom:1px solid #222;
+}
+
+/* FAQ */
+
+.faq-container{
+padding:10px;
+background:#0c0c0c;
+border-bottom:1px solid #222;
+overflow-x:auto;
+white-space:nowrap;
+}
+
+.faq-btn{
+display:inline-block;
+padding:10px 14px;
+margin-right:8px;
+border:none;
+border-radius:20px;
+background:#1b1b1b;
+color:#00ffff;
+font-size:12px;
+cursor:pointer;
+transition:0.3s;
+border:1px solid #00ffff;
+}
+
+.faq-btn:hover{
+background:#00ffff;
+color:black;
+}
+
+/* CHAT AREA */
+
+.chat-box{
+flex:1;
+padding:20px;
+overflow-y:auto;
+scroll-behavior:smooth;
+}
+
+.message{
+margin-bottom:15px;
+padding:12px;
+border-radius:15px;
+max-width:85%;
+line-height:1.5;
+font-size:14px;
+animation:fadeIn 0.3s ease;
+}
+
+.user{
+background:#0088ff;
+margin-left:auto;
+color:white;
+}
+
+.bot{
+background:#1d1d1d;
+border:1px solid #00ffff;
+color:#00ffff;
+}
+
+/* INPUT */
+
+.input-area{
+display:flex;
+padding:15px;
+background:#0a0a0a;
+border-top:1px solid #222;
+}
+
+input{
+flex:1;
+padding:14px;
+border:none;
+outline:none;
+border-radius:12px;
+background:#1a1a1a;
+color:white;
+font-size:14px;
+}
+
+.send-btn{
+margin-left:10px;
+padding:14px 18px;
+border:none;
+border-radius:12px;
+background:#00ffff;
+color:black;
+font-weight:bold;
+cursor:pointer;
+transition:0.3s;
+}
+
+.send-btn:hover{
+background:#00ccff;
+}
+
+/* FOOTER */
+
+.footer{
+text-align:center;
+padding:10px;
+font-size:12px;
+background:#0f0f0f;
+color:#888;
+border-top:1px solid #222;
+}
+
+.typing{
+font-size:12px;
+color:#aaa;
+padding-left:15px;
+padding-bottom:5px;
+}
+
+/* ANIMATIONS */
+
+@keyframes rotateCircle{
+0%{transform:rotate(0deg);}
+100%{transform:rotate(360deg);}
+}
+
+@keyframes fireMove{
+0%{filter:drop-shadow(0 0 10px orange);}
+100%{filter:drop-shadow(0 0 25px red);}
+}
+
+@keyframes leafGlow{
+0%{filter:drop-shadow(0 0 10px #33ff66);}
+100%{filter:drop-shadow(0 0 25px #99ff66);}
+}
+
+@keyframes pulse{
+0%{transform:scale(1);}
+50%{transform:scale(1.5);}
+100%{transform:scale(1);}
+}
+
+@keyframes floatUp{
+0%{
+transform:translateY(0px) scale(1);
+opacity:1;
+}
+100%{
+transform:translateY(-180px) scale(0);
+opacity:0;
+}
+}
+
+@keyframes fadeIn{
+from{
+opacity:0;
+transform:translateY(10px);
+}
+to{
+opacity:1;
+transform:translateY(0);
+}
+}
+
+/* MOBILE */
+
+@media(max-width:500px){
+
+.chat-container{
+width:100%;
+height:100vh;
+border-radius:0;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="chat-container">
+
+<!-- ANIMATED LOGO HEADER -->
+
+<div class="logo-header">
+
+<div class="logo-box">
+
+<div class="circle"></div>
+
+<div class="fire-ring"></div>
+
+<div class="leaf-ring"></div>
+
+<!-- LEAVES -->
+
+<div class="leaf l1"></div>
+<div class="leaf l2"></div>
+<div class="leaf l3"></div>
+<div class="leaf l4"></div>
+<div class="leaf l5"></div>
+
+<!-- FIRE SPARKS -->
+
+<div class="spark s1"></div>
+<div class="spark s2"></div>
+<div class="spark s3"></div>
+<div class="spark s4"></div>
+
+<!-- TEXT -->
+
+<div class="logo-text">
+
+<h1>
+<span>I</span><span>A</span><span>T</span>
+</h1>
+
+<h2>NETWORKS</h2>
+
+<div class="dot"></div>
+
+<p>CONNECTING POSSIBILITIES</p>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- SUB HEADER -->
+
+<div class="sub-header">
+AI Business Assistant • Vellore
+</div>
+
+<!-- FAQ -->
+
+<div class="faq-container">
+
+<button class="faq-btn" onclick="quickMessage('services')">
+Services
+</button>
+
+<button class="faq-btn" onclick="quickMessage('contact')">
+Contact
+</button>
+
+<button class="faq-btn" onclick="quickMessage('jobs')">
+Jobs
+</button>
+
+<button class="faq-btn" onclick="quickMessage('website')">
+Website
+</button>
+
+<button class="faq-btn" onclick="quickMessage('digital marketing')">
+Marketing
+</button>
+
+<button class="faq-btn" onclick="quickMessage('ai annotation')">
+AI Services
+</button>
+
+</div>
+
+<!-- CHAT -->
+
+<div class="chat-box" id="chatBox">
+
+<div class="message bot">
+
+Hello 👋<br><br>
+
+Welcome to IAT Networks.<br><br>
+
+We provide:
+
+<ul style="margin-top:10px; padding-left:18px;">
+<li>BPO Services</li>
+<li>Digital Marketing</li>
+<li>Recruitment & Staffing</li>
+<li>IT Services</li>
+<li>Cloud & DevOps</li>
+<li>AI Data Annotation</li>
+</ul>
+
+Ask me anything 😊
+
+</div>
+
+</div>
+
+<div class="typing" id="typing"></div>
+
+<!-- INPUT -->
+
+<div class="input-area">
+
+<input 
+type="text" 
+id="userInput" 
+placeholder="Type your message..."
+>
+
+<button class="send-btn" onclick="sendMessage()">
+Send
+</button>
+
+</div>
+
+<!-- FOOTER -->
+
+<div class="footer">
+© 2026 IAT Networks
+</div>
+
+</div>
+
+<script>
+
+function quickMessage(text){
+
+document.getElementById("userInput").value = text;
+
+sendMessage();
+
+}
+
+function sendMessage(){
+
+let input =
+document.getElementById("userInput");
+
+let message =
+input.value.trim();
+
+if(message === ""){
+return;
+}
+
+let chatBox =
+document.getElementById("chatBox");
+
+chatBox.innerHTML += `
+<div class="message user">
+${message}
+</div>
+`;
+
+input.value = "";
+
+chatBox.scrollTop = chatBox.scrollHeight;
+
+document.getElementById("typing").innerHTML =
+"IAT Networks is typing...";
+
+setTimeout(() => {
+
+let lower = message.toLowerCase();
+
+let reply =
+"Thank you for contacting IAT Networks.";
+
+if(lower.includes("service")){
+
+reply = `
+<b>Our Services:</b><br><br>
+
+✅ BPO Services<br>
+✅ Digital Marketing<br>
+✅ Recruitment & Staffing<br>
+✅ IT Services<br>
+✅ Cloud & DevOps<br>
+✅ AI Data Annotation
+`;
+
+}
+
+else if(
+lower.includes("contact") ||
+lower.includes("phone")
+){
+
+reply = `
+📞 +91 7358834638<br>
+📧 hr@iatnetworks.com
+`;
+
+}
+
+else if(
+lower.includes("job") ||
+lower.includes("career")
+){
+
+reply = `
+💼 Send your resume to:<br>
+📧 hr@iatnetworks.com
+`;
+
+}
+
+else if(
+lower.includes("website")
+){
+
+reply = `
+🌐 We create modern responsive business websites.
+`;
+
+}
+
+else if(
+lower.includes("ai")
+){
+
+reply = `
+🤖 AI Data Annotation & AI Solutions Available.
+`;
+
+}
+
+chatBox.innerHTML += `
+<div class="message bot">
+${reply}
+</div>
+`;
+
+document.getElementById("typing").innerHTML = "";
+
+chatBox.scrollTop = chatBox.scrollHeight;
+
+},1000);
+
+}
+
+document.getElementById("userInput")
+.addEventListener("keypress",function(e){
+
+if(e.key === "Enter"){
+sendMessage();
+}
+
+});
+
+</script>
+
+</body>
+</html>
